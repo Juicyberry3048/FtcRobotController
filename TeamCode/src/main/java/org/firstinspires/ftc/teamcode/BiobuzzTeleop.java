@@ -18,10 +18,13 @@ public class BiobuzzTeleop extends OpMode {
     private DcMotorEx flywheel; //EH port 1
     private Servo nGate; //EH servo port 4
     private Servo pGate; //EH servo port 5
+    private Servo lightOne;
+    private Servo lightTwo;
     private GoBildaPinpointDriver pinpoint; // EH I2C port 0
     private static final double MOTOR_TICKS_PER_REV = 28.0;
     private double headingOffset = 0;
     private boolean previousResetButton = false;
+    double intakePower = -0.5;
     @Override
     public void init() {
         FR = hardwareMap.get(DcMotor.class, "FR");
@@ -32,7 +35,10 @@ public class BiobuzzTeleop extends OpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         nGate = hardwareMap.get(Servo.class, "nGate");
         pGate = hardwareMap.get(Servo.class, "pGate");
+        lightOne = hardwareMap.get(Servo.class, "lightOne");
+        lightTwo = hardwareMap.get(Servo.class, "lightTwo");
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+
 
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.REVERSED);
@@ -63,7 +69,7 @@ public class BiobuzzTeleop extends OpMode {
         double rawHeading = pinpoint.getHeading(AngleUnit.DEGREES);
 
 // Read heading reset button
-        boolean resetButton = gamepad1.y;
+        boolean resetButton = gamepad1.back;
 
 // Reset heading once per button press
         if (resetButton && !previousResetButton) {
@@ -112,6 +118,14 @@ public class BiobuzzTeleop extends OpMode {
         FR.setPower(frPower / max);
         BR.setPower(brPower / max);
         //end of chatgpt code
+        if(gamepad2.a)
+        {
+            flywheel.setVelocity(1800);
+        }
+        else
+        {
+            flywheel.setVelocity(1740);
+        }
         if(gamepad2.right_bumper)
         {
             nGate.setPosition(0.5);
@@ -119,14 +133,6 @@ public class BiobuzzTeleop extends OpMode {
         else
         {
             nGate.setPosition(1);
-        }
-        if(gamepad2.a)
-        {
-            flywheel.setVelocity(1640);
-        }
-        else
-        {
-            flywheel.setVelocity(1580);
         }
         if(gamepad2.left_bumper)
         {
@@ -138,7 +144,7 @@ public class BiobuzzTeleop extends OpMode {
         }
         if (gamepad2.dpad_down)
         {
-            intake.setPower(0.5);
+            intake.setPower(-intakePower);
         }
         else if (gamepad2.dpad_up)
         {
@@ -146,7 +152,30 @@ public class BiobuzzTeleop extends OpMode {
         }
         else
         {
-            intake.setPower(-0.5);
+            intake.setPower(intakePower);
+        }
+        if(gamepad2.dpadLeftWasPressed())
+        {
+            intakePower = -0.17;
+        }
+        if (gamepad2.dpadRightWasPressed())
+        {
+            intakePower = -0.5;
+        }
+        if (flywheel.getVelocity() == 1740)
+        {
+            lightOne.setPosition(.5);//green
+            lightTwo.setPosition(.5);
+        }
+        else if (flywheel.getVelocity() == 1720 || flywheel.getVelocity() == 1760)
+        {
+            lightOne.setPosition(0.388);//yellow
+            lightTwo.setPosition(0.388);
+        }
+        else
+        {
+            lightOne.setPosition(0.279);//red
+            lightTwo.setPosition(0.279);
         }
         telemetry.addData("X Position", pinpointX);
         telemetry.addData("Y Position", pinpointY);

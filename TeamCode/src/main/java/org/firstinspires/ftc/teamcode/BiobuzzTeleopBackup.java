@@ -62,20 +62,7 @@ public class BiobuzzTeleopBackup extends OpMode {
         double pinpointX = pinpoint.getPosX(DistanceUnit.INCH);
         double pinpointY = pinpoint.getPosY(DistanceUnit.INCH);
         // Read raw Pinpoint heading
-        double rawHeading = pinpoint.getHeading(AngleUnit.DEGREES);
-
-// Read heading reset button
-        boolean resetButton = gamepad1.back;
-
-// Reset heading once per button press
-        if (resetButton && !previousResetButton) {
-            headingOffset = rawHeading;
-        }
-
-        previousResetButton = resetButton;
-
-// Calculate corrected heading
-        double heading = rawHeading - headingOffset;
+        double heading = pinpoint.getHeading(AngleUnit.DEGREES);
 
         double x = -gamepad1.left_stick_x;
         double y = -gamepad1.left_stick_y;
@@ -123,7 +110,6 @@ public class BiobuzzTeleopBackup extends OpMode {
         telemetry.addData("X Position", pinpointX);
         telemetry.addData("Y Position", pinpointY);
         telemetry.addData("Heading", heading);
-        telemetry.addData("Reset Pressed", resetButton);
         telemetry.update();
     }
 }
