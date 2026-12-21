@@ -5,8 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
-import org.firstinspires.ftc.robotcore.internal.camera.delegating.DelegatingCaptureSequence;
+import com.pedropathing.ivy.Command;
 
 public class Shooter {
     private DcMotorEx flywheel;
@@ -119,5 +118,39 @@ public class Shooter {
     public boolean isShooting()
     {
         return shooting;
+    }
+    public Command shootCommand(double duration) {
+
+        return Command.build()
+
+                .setStart(() -> {
+                    shooting = false;
+                })
+
+                .setExecute(() -> {
+
+                    // Only open the gate when flywheel is ready
+                    if (!shooting && isAtSpeed()) {
+
+                        openPGate();
+                        startIntake(-0.5);
+
+                        shootTimer.reset();
+                        shooting = true;
+                    }
+                })
+
+                .setDone(() -> {
+
+                    // Don't finish until shooting has started
+                    // and the feeding duration has elapsed
+                    return shooting && shootTimer.seconds() >= duration;
+                })
+
+                .setEnd(endCondition -> {
+                    closePGate();
+                    stopIntake();
+                    shooting = false;
+                });
     }
 }

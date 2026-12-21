@@ -15,9 +15,11 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.Shooter;
 
 @Autonomous(name ="Red Shoot Auto W/ Garden", preselectTeleOp ="BiobuzzTeleop" )
 public class RedScoringAuto extends OpMode {
+    private Shooter shooter;
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -51,6 +53,7 @@ public class RedScoringAuto extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
+                shooter.shootCommand(10),
                 // Add mechanism commands here.
                 follow(follower, path2()),
                 follow(follower, path3()),
@@ -60,6 +63,7 @@ public class RedScoringAuto extends OpMode {
 
     @Override
     public void init() {
+        shooter = new Shooter(hardwareMap);
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
@@ -68,8 +72,10 @@ public class RedScoringAuto extends OpMode {
     }
 
     @Override
-    public void start() {
+    public void start()
+    {
         schedule(autoRoutine());
+        shooter.startFlywheel();
     }
 
     @Override

@@ -17,9 +17,9 @@ public class DoubleMotorTest extends OpMode {
     public void loop()
     {
         double ticksPerSec = flywheel.getVelocity();
-        double motorRpm = ticksPerSec / MOTOR_TICKS_PER_REV * 60.0/3;
+        double motorRpm = ticksPerSec / MOTOR_TICKS_PER_REV * 60.0;
         double ticksPerSec2 = flywheel2.getVelocity();
-        double motorRpm2 = ticksPerSec2 / MOTOR_TICKS_PER_REV * 60.0/3;
+        double motorRpm2 = ticksPerSec2 / MOTOR_TICKS_PER_REV * 60.0;
         flywheel.setPower(1);
         flywheel2.setPower(1);
         telemetry.addData("flywheel 1", motorRpm);
