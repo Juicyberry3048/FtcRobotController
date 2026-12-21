@@ -4,6 +4,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.robotcore.internal.camera.delegating.DelegatingCaptureSequence;
+
 public class Shooter {
     private DcMotorEx flywheel;
     private DcMotor intake;
@@ -11,7 +15,10 @@ public class Shooter {
     private Servo pGate;
 
     private double targetVelocity = 1740;
+    private boolean shooting = false;
+    private ElapsedTime shootTimer = new ElapsedTime();
 
+    private double shootingDuration = 2;
     public Shooter(HardwareMap hardwareMap)
     {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
@@ -80,5 +87,37 @@ public class Shooter {
     {
         flywheel.setVelocity(0);
         intake.setPower(0);
+    }
+    public void startShooting()
+    {
+        if (shooting || !isAtSpeed())
+        {
+            return;
+        }
+
+        openPGate();
+        startIntake(-0.5);
+
+        shootTimer.reset();
+        shooting = true;
+    }
+    public void updateShooting()
+    {
+        if (!shooting)
+        {
+            return;
+        }
+
+        if (shootTimer.seconds() >= shootingDuration)
+        {
+            closePGate();
+            stopIntake();
+
+            shooting = false;
+        }
+    }
+    public boolean isShooting()
+    {
+        return shooting;
     }
 }
